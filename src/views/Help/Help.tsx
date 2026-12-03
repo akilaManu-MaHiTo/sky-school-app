@@ -14,6 +14,7 @@ import {
   ListItem,
   ListItemIcon,
   ListItemText,
+  Button,
 } from "@mui/material";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import HomeIcon from "@mui/icons-material/Home";
@@ -21,8 +22,6 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import PeopleAltIcon from "@mui/icons-material/PeopleAlt";
 import KeyIcon from "@mui/icons-material/Key";
 import SchoolIcon from "@mui/icons-material/School";
-import Groups3Icon from "@mui/icons-material/Groups3";
-import LocalLibraryIcon from "@mui/icons-material/LocalLibrary";
 import BookmarkAddedIcon from "@mui/icons-material/BookmarkAdded";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
@@ -30,9 +29,75 @@ import AddTaskIcon from "@mui/icons-material/AddTask";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import InfoIcon from "@mui/icons-material/Info";
 import TipsAndUpdatesIcon from "@mui/icons-material/TipsAndUpdates";
+import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
+import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
 import PermissionWrapper from "../../components/PermissionWrapper";
 import { PermissionKeys } from "../Administration/SectionList";
 import useCurrentUser from "../../hooks/useCurrentUser";
+import ReactPlayer from "react-player";
+
+interface HelpManual {
+  label: string;
+  fileName: string;
+}
+
+const manualFiles = import.meta.glob<string>(
+  [
+    "../../assets/manuals/2. Teacher Manual/Teacher_Logging_English.pdf",
+    "../../assets/manuals/2. Teacher Manual/Teacher_Logging Sinhala.pdf",
+    "../../assets/manuals/3. Student Manual/Student_Logging English.pdf",
+    "../../assets/manuals/3. Student Manual/Student_Logging Sinhala.pdf",
+    "../../assets/manuals/4. Parents Manual/Parent Logging_English.pdf",
+    "../../assets/manuals/4. Parents Manual/Parent_Logging_Sinhala.pdf",
+    "../../assets/manuals/5. guest user role chnge/Guest User_User Access_English.pdf",
+    "../../assets/manuals/5. guest user role chnge/Guest User_User_Access_Sinhala.pdf",
+    "../../assets/manuals/6. page Access/Page_Access_English.pdf",
+    "../../assets/manuals/6. page Access/Page_Access_Sinhala.pdf",
+    "../../assets/manuals/7. class teacher assign/Class_Teacher_Assignment_English.pdf",
+    "../../assets/manuals/7. class teacher assign/Class_Teacher_Assignment_Sinhala.pdf",
+    "../../assets/manuals/11. student add teacher record/Student_Teacher_Academic_Record_Input_English (1).pdf",
+    "../../assets/manuals/11. student add teacher record/Student_Teacher_Academic_Record_Input_Sinhala.pdf",
+    "../../assets/manuals/13. marks entry/Marks_Entry_English.pdf",
+    "../../assets/manuals/13. marks entry/Marks_Entry_Sinhala.pdf",
+    "../../assets/manuals/14. admin report/Admin_All_Reports_English.pdf",
+    "../../assets/manuals/14. admin report/Admin_All_Reports_Sinhala.pdf",
+    "../../assets/manuals/15. Principal Report/Principal Reports_English.pdf",
+    "../../assets/manuals/15. Principal Report/Principal Reports_Sinhala.pdf",
+    "../../assets/manuals/16. Teacher Report/Teacher Reports_English.pdf",
+    "../../assets/manuals/16. Teacher Report/Teacher Reports_Sinhala.pdf",
+    "../../assets/manuals/17. Parent Report/Parent Report_English.pdf",
+    "../../assets/manuals/17. Parent Report/Parent Report_Sinhala.pdf",
+    "../../assets/manuals/18. Principal Mark Entering Monitoring/Marks Entry Monitoring_English.pdf",
+    "../../assets/manuals/18. Principal Mark Entering Monitoring/Marks Entry Monitoring_Sinhala.pdf",
+  ],
+  { eager: true, query: "?url", import: "default" }
+);
+
+const registrationVideos = [
+  {
+    title: "Student registration",
+    fileName: "1. Student Registation.mp4",
+  },
+  {
+    title: "Teacher registration",
+    fileName: "2. Teacher Registation.mp4",
+  },
+  {
+    title: "Parent registration",
+    fileName: "3. Parent Registation.mp4",
+  },
+];
+
+const videoFiles = import.meta.glob<string>(
+  "../../assets/manuals/1. Registation Video/*.mp4",
+  { eager: true, query: "?url", import: "default" }
+);
+
+const getAssetUrl = (
+  assets: Record<string, string>,
+  fileName: string
+): string | undefined =>
+  Object.entries(assets).find(([path]) => path.endsWith(`/${fileName}`))?.[1];
 
 interface HelpSection {
   title: string;
@@ -41,6 +106,7 @@ interface HelpSection {
   features: string[];
   tips: string[];
   accessKey: PermissionKeys;
+  manuals?: HelpManual[];
 }
 
 interface HelpCategory {
@@ -72,6 +138,12 @@ const helpData: HelpCategory[] = [
           "Check this page regularly for important updates",
           "The home page is customized based on your role and permissions",
         ],
+        manuals: [
+          { label: "Student guide (English)", fileName: "Student_Logging English.pdf" },
+          { label: "Teacher guide (English)", fileName: "Teacher_Logging_English.pdf" },
+          { label: "Parent guide (English)", fileName: "Parent Logging_English.pdf" },
+          { label: "Parent guide (Sinhala)", fileName: "Parent_Logging_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.INSIGHT_VIEW,
       },
     ],
@@ -102,6 +174,10 @@ const helpData: HelpCategory[] = [
           "Review your grades after each assessment period",
           "Contact your class teacher if you notice any discrepancies",
         ],
+        manuals: [
+          { label: "Student guide (English)", fileName: "Student_Logging English.pdf" },
+          { label: "Student guide (Sinhala)", fileName: "Student_Logging Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.STUDENT_PARENT_DASHBOARD_VIEW,
       },
       {
@@ -122,6 +198,10 @@ const helpData: HelpCategory[] = [
           "Use the dashboard to prepare for parent-teacher meetings",
           "Regularly update marks to keep parents informed",
         ],
+        manuals: [
+          { label: "Teacher guide (English)", fileName: "Teacher_Logging_English.pdf" },
+          { label: "Teacher guide (Sinhala)", fileName: "Teacher_Logging Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.TEACHERS_DASHBOARD_VIEW,
       },
       {
@@ -141,6 +221,10 @@ const helpData: HelpCategory[] = [
           "Use filters to drill down into specific departments or grades",
           "Export reports for board meetings and presentations",
           "Monitor trends over academic terms for better planning",
+        ],
+        manuals: [
+          { label: "Administration reports (English)", fileName: "Admin_All_Reports_English.pdf" },
+          { label: "Administration reports (Sinhala)", fileName: "Admin_All_Reports_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.MANAGEMENT_DASHBOARD_VIEW,
       },
@@ -175,6 +259,10 @@ const helpData: HelpCategory[] = [
           "Use bulk actions for efficient user management",
           "Deactivate accounts of users who have left the institution",
         ],
+        manuals: [
+          { label: "User access guide (English)", fileName: "Guest User_User Access_English.pdf" },
+          { label: "User access guide (Sinhala)", fileName: "Guest User_User_Access_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.ADMIN_USERS_VIEW,
       },
       {
@@ -194,6 +282,10 @@ const helpData: HelpCategory[] = [
           "Follow the principle of least privilege when assigning permissions",
           "Regularly review and update role permissions",
           "Create role templates for common user types",
+        ],
+        manuals: [
+          { label: "Page access guide (English)", fileName: "Page_Access_English.pdf" },
+          { label: "Page access guide (Sinhala)", fileName: "Page_Access_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.ADMIN_ACCESS_MNG_VIEW,
       },
@@ -235,6 +327,10 @@ const helpData: HelpCategory[] = [
           "Assign experienced teachers to challenging classes",
           "Update assignments promptly when staff changes occur",
         ],
+        manuals: [
+          { label: "Class teacher assignment (English)", fileName: "Class_Teacher_Assignment_English.pdf" },
+          { label: "Class teacher assignment (Sinhala)", fileName: "Class_Teacher_Assignment_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.ADD_CLASS_TEACHER_VIEW,
       },
       {
@@ -254,6 +350,10 @@ const helpData: HelpCategory[] = [
           "Review student performance before bulk promotions",
           "Coordinate with teachers for retention decisions",
           "Complete promotions before the new academic year begins",
+        ],
+        manuals: [
+          { label: "Student academic records (English)", fileName: "Student_Teacher_Academic_Record_Input_English (1).pdf" },
+          { label: "Student academic records (Sinhala)", fileName: "Student_Teacher_Academic_Record_Input_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.STUDENT_PROMOTION_VIEW,
       },
@@ -288,6 +388,10 @@ const helpData: HelpCategory[] = [
           "Discuss areas of improvement with teachers",
           "Use trend data to identify subjects needing attention",
         ],
+        manuals: [
+          { label: "Parent report guide (English)", fileName: "Parent Report_English.pdf" },
+          { label: "Parent report guide (Sinhala)", fileName: "Parent Report_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.STUDENT_PARENT_PARENT_REPORTS_VIEW,
       },
       {
@@ -307,6 +411,10 @@ const helpData: HelpCategory[] = [
           "Use class reports to identify common learning gaps",
           "Share insights with other subject teachers for collaboration",
           "Prepare class reports before parent-teacher conferences",
+        ],
+        manuals: [
+          { label: "Teacher reports (English)", fileName: "Teacher Reports_English.pdf" },
+          { label: "Teacher reports (Sinhala)", fileName: "Teacher Reports_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.TEACHER_ClASS_REPORTS_VIEW,
       },
@@ -328,6 +436,10 @@ const helpData: HelpCategory[] = [
           "Add constructive and specific feedback",
           "Track progress of at-risk students regularly",
         ],
+        manuals: [
+          { label: "Teacher reports (English)", fileName: "Teacher Reports_English.pdf" },
+          { label: "Teacher reports (Sinhala)", fileName: "Teacher Reports_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.TEACHER_STUDENT_REPORTS_VIEW,
       },
       {
@@ -347,6 +459,10 @@ const helpData: HelpCategory[] = [
           "Use grade reports for curriculum review meetings",
           "Identify grades needing additional resources",
           "Share insights with department heads for action planning",
+        ],
+        manuals: [
+          { label: "Principal reports (English)", fileName: "Principal Reports_English.pdf" },
+          { label: "Principal reports (Sinhala)", fileName: "Principal Reports_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.MANAGEMENT_STAFF_STUDENT_REPORTS_VIEW,
       },
@@ -368,6 +484,10 @@ const helpData: HelpCategory[] = [
           "Monitor progress regularly as deadlines approach",
           "Follow up promptly with teachers having pending entries",
         ],
+        manuals: [
+          { label: "Marks entry monitoring (English)", fileName: "Marks Entry Monitoring_English.pdf" },
+          { label: "Marks entry monitoring (Sinhala)", fileName: "Marks Entry Monitoring_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.MARKS_ENTRY_MONITORING_REPORTS_VIEW,
       },
       {
@@ -387,6 +507,10 @@ const helpData: HelpCategory[] = [
           "Use these reports for annual planning sessions",
           "Track metrics aligned with institutional goals",
           "Share relevant insights with stakeholders",
+        ],
+        manuals: [
+          { label: "Administration reports (English)", fileName: "Admin_All_Reports_English.pdf" },
+          { label: "Administration reports (Sinhala)", fileName: "Admin_All_Reports_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.MANAGEMENT_STAFF_STUDENT_REPORTS_VIEW,
       },
@@ -417,6 +541,10 @@ const helpData: HelpCategory[] = [
           "Use bulk entry for efficiency with large classes",
           "Review calculated grades for accuracy",
         ],
+        manuals: [
+          { label: "Marks entry guide (English)", fileName: "Marks_Entry_English.pdf" },
+          { label: "Marks entry guide (Sinhala)", fileName: "Marks_Entry_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.ADD_MARKS_VIEW,
       },
     ],
@@ -440,275 +568,458 @@ const Help: React.FC = () => {
   };
 
   return (
-    <Box sx={{ p: 3, maxWidth: 1200, margin: "0 auto" }}>
-      {/* Header */}
-      <Box sx={{ mb: 4 }}>
-        <Typography
-          variant="h4"
+    <Box
+      sx={{
+        minHeight: "100%",
+        bgcolor: "#f7f9fa",
+        px: { xs: 2, sm: 3, md: 5 },
+        py: { xs: 3, md: 5 },
+      }}
+    >
+      <Box sx={{ maxWidth: 1180, mx: "auto" }}>
+        <Box sx={{ mb: 4 }}>
+          <Typography
+            variant="overline"
+            sx={{ color: "#b16e43", fontWeight: 700, letterSpacing: 1.5 }}
+          >
+            SKY SCHOOL APP
+          </Typography>
+          <Typography
+            variant="h4"
+            sx={{
+              color: "var(--pallet-blue)",
+              fontSize: { xs: "1.8rem", sm: "2.25rem" },
+              fontWeight: 700,
+              letterSpacing: "-0.03em",
+              mb: 1,
+            }}
+          >
+            Help centre
+          </Typography>
+          <Typography
+            variant="body1"
+            color="text.secondary"
+            sx={{ maxWidth: 720, lineHeight: 1.7 }}
+          >
+            Practical guidance for the tools available to you. Choose a topic
+            below to review its features, tips, and downloadable guides.
+          </Typography>
+        </Box>
+
+        <Card
+          variant="outlined"
           sx={{
-            fontWeight: "bold",
-            color: "var(--pallet-blue)",
-            mb: 1,
+            mb: 4,
+            borderColor: "#dce5e9",
+            borderRadius: 3,
+            bgcolor: "#fff",
+            boxShadow: "0 5px 18px rgba(23, 59, 76, 0.04)",
           }}
         >
-          📚 Sky School App Help Guide
-        </Typography>
-        <Typography
-          variant="body1"
-          color="text.secondary"
-          sx={{ mb: 2 }}
-        >
-          Welcome to the Sky School App Help Center. Find detailed guidance for
-          all features and functionalities available to you based on your role
-          and permissions.
-        </Typography>
-        <Divider />
-      </Box>
-
-      {/* Quick Start Section */}
-      <Card
-        sx={{
-          mb: 4,
-          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
-          color: "white",
-        }}
-      >
-        <CardContent>
-          <Typography variant="h6" sx={{ mb: 2, fontWeight: "bold" }}>
-            🚀 Quick Start Guide
-          </Typography>
-          <Stack spacing={1}>
-            <Typography variant="body2">
-              • <strong>Navigate:</strong> Use the sidebar menu to access different sections
+          <CardContent sx={{ p: { xs: 2.5, sm: 3 }, "&:last-child": { pb: 3 } }}>
+            <Typography
+              variant="h6"
+              sx={{ color: "var(--pallet-blue)", fontWeight: 700, mb: 2 }}
+            >
+              Getting started
             </Typography>
-            <Typography variant="body2">
-              • <strong>Search:</strong> Use search bars within pages to find specific records
-            </Typography>
-            <Typography variant="body2">
-              • <strong>Actions:</strong> Look for action buttons (Add, Edit, Delete) on each page
-            </Typography>
-            <Typography variant="body2">
-              • <strong>Help:</strong> Each section below provides detailed guidance for its features
-            </Typography>
-          </Stack>
-        </CardContent>
-      </Card>
-
-      {/* Help Sections */}
-      {helpData.map((category, categoryIndex) =>
-        hasAccessToCategory(category.accessKeys) ? (
-          <Box key={categoryIndex} sx={{ mb: 3 }}>
-            {/* Category Header - Show if user has access to any section */}
             <Box
               sx={{
-                display: "flex",
-                alignItems: "center",
-                gap: 1,
-                mb: 2,
-                mt: categoryIndex > 0 ? 4 : 0,
+                display: "grid",
+                gridTemplateColumns: { xs: "1fr", sm: "repeat(2, 1fr)" },
+                gap: 2,
               }}
             >
-              <Box
-                sx={{
-                  p: 1,
-                  borderRadius: 1,
-                  bgcolor: "primary.main",
-                  color: "white",
-                  display: "flex",
-                  alignItems: "center",
-                }}
-              >
-                {category.categoryIcon}
-              </Box>
-              <Typography variant="h5" sx={{ fontWeight: "bold" }}>
-                {category.category}
+              {[
+                ["Navigate", "Use the sidebar to move between app sections."],
+                ["Find records", "Use each page’s search and filter controls."],
+                ["Manage information", "Use the page actions to add or update records."],
+                ["Get guidance", "Open a topic below for instructions and manuals."],
+              ].map(([title, description]) => (
+                <Box key={title} sx={{ display: "flex", gap: 1.25 }}>
+                  <CheckCircleIcon
+                    sx={{ color: "#4b806c", fontSize: 19, mt: 0.2 }}
+                  />
+                  <Box>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "#263f4c", fontWeight: 700 }}
+                    >
+                      {title}
+                    </Typography>
+                    <Typography variant="body2" color="text.secondary">
+                      {description}
+                    </Typography>
+                  </Box>
+                </Box>
+              ))}
+            </Box>
+          </CardContent>
+        </Card>
+
+        <Box sx={{ mb: 5 }}>
+          <Box sx={{ display: "flex", alignItems: "center", gap: 1, mb: 2 }}>
+            <PlayCircleOutlineIcon sx={{ color: "#b16e43" }} />
+            <Box>
+              <Typography variant="h6" sx={{ color: "var(--pallet-blue)", fontWeight: 700 }}>
+                Account registration videos
+              </Typography>
+              <Typography variant="body2" color="text.secondary">
+                Watch the available student, teacher, and parent setup walkthroughs.
               </Typography>
             </Box>
+          </Box>
+          <Box
+            sx={{
+              display: "grid",
+              gridTemplateColumns: { xs: "1fr", md: "repeat(3, minmax(0, 1fr))" },
+              gap: 2,
+            }}
+          >
+            {registrationVideos.map((video) => {
+              const videoUrl = getAssetUrl(videoFiles, video.fileName);
 
-            {/* Sections within Category */}
-            {category.sections.map((section, sectionIndex) => (
-              <PermissionWrapper
-                key={`${categoryIndex}-${sectionIndex}`}
-                accessKey={section.accessKey}
-              >
-                <Accordion
-                  expanded={
-                    expanded === `panel-${categoryIndex}-${sectionIndex}`
-                  }
-                  onChange={handleChange(
-                    `panel-${categoryIndex}-${sectionIndex}`
-                  )}
+              return (
+                <Card
+                  key={video.fileName}
+                  variant="outlined"
                   sx={{
-                    mb: 1,
-                    "&:before": { display: "none" },
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.1)",
-                    borderRadius: "8px !important",
                     overflow: "hidden",
+                    borderColor: "#dce5e9",
+                    borderRadius: 2.5,
+                    bgcolor: "#fff",
                   }}
                 >
-                  <AccordionSummary
-                    expandIcon={<ExpandMoreIcon />}
+                  <Box
                     sx={{
-                      bgcolor:
-                        expanded === `panel-${categoryIndex}-${sectionIndex}`
-                          ? "primary.light"
-                          : "grey.50",
-                      "&:hover": { bgcolor: "primary.light" },
-                      transition: "background-color 0.3s",
+                      position: "relative",
+                      aspectRatio: "16 / 9",
+                      bgcolor: "var(--pallet-blue)",
                     }}
                   >
-                    <Box
-                      sx={{ display: "flex", alignItems: "center", gap: 2 }}
+                    {videoUrl ? (
+                      <ReactPlayer
+                        url={videoUrl}
+                        controls
+                        light
+                        width="100%"
+                        height="100%"
+                        style={{ position: "absolute", inset: 0 }}
+                      />
+                    ) : (
+                      <Typography sx={{ color: "white", p: 2 }}>
+                        This video is currently unavailable.
+                      </Typography>
+                    )}
+                  </Box>
+                  <CardContent sx={{ py: 1.5, "&:last-child": { pb: 1.5 } }}>
+                    <Typography
+                      variant="body2"
+                      sx={{ color: "#263f4c", fontWeight: 700 }}
                     >
-                      <Box
-                        sx={{
-                          color: "primary.main",
-                          display: "flex",
-                          alignItems: "center",
-                        }}
-                      >
-                        {section.icon}
-                      </Box>
-                      <Typography sx={{ fontWeight: 600 }}>
-                        {section.title}
-                      </Typography>
-                    </Box>
-                  </AccordionSummary>
-                  <AccordionDetails sx={{ p: 3 }}>
-                    {/* Description */}
-                    <Box sx={{ mb: 3 }}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                          mb: 1,
-                        }}
-                      >
-                        <InfoIcon color="info" fontSize="small" />
-                        <Typography
-                          variant="subtitle1"
-                          sx={{ fontWeight: 600 }}
-                        >
-                          Overview
-                        </Typography>
-                      </Box>
-                      <Typography
-                        variant="body2"
-                        color="text.secondary"
-                        sx={{ lineHeight: 1.8 }}
-                      >
-                        {section.description}
-                      </Typography>
-                    </Box>
-
-                    <Divider sx={{ my: 2 }} />
-
-                    {/* Features */}
-                    <Box sx={{ mb: 3 }}>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                          mb: 1,
-                        }}
-                      >
-                        <CheckCircleIcon color="success" fontSize="small" />
-                        <Typography
-                          variant="subtitle1"
-                          sx={{ fontWeight: 600 }}
-                        >
-                          Key Features
-                        </Typography>
-                      </Box>
-                      <List dense>
-                        {section.features.map((feature, featureIndex) => (
-                          <ListItem key={featureIndex} sx={{ py: 0.5 }}>
-                            <ListItemIcon sx={{ minWidth: 32 }}>
-                              <Chip
-                                label={featureIndex + 1}
-                                size="small"
-                                color="primary"
-                                sx={{ height: 20, fontSize: 12 }}
-                              />
-                            </ListItemIcon>
-                            <ListItemText
-                              primary={feature}
-                              primaryTypographyProps={{
-                                variant: "body2",
-                                color: "text.secondary",
-                              }}
-                            />
-                          </ListItem>
-                        ))}
-                      </List>
-                    </Box>
-
-                    <Divider sx={{ my: 2 }} />
-
-                    {/* Tips */}
-                    <Box>
-                      <Box
-                        sx={{
-                          display: "flex",
-                          alignItems: "center",
-                          gap: 1,
-                          mb: 1,
-                        }}
-                      >
-                        <TipsAndUpdatesIcon color="warning" fontSize="small" />
-                        <Typography
-                          variant="subtitle1"
-                          sx={{ fontWeight: 600 }}
-                        >
-                          Pro Tips
-                        </Typography>
-                      </Box>
-                      <Box
-                        sx={{
-                          bgcolor: "warning.light",
-                          p: 2,
-                          borderRadius: 2,
-                          opacity: 0.9,
-                        }}
-                      >
-                        {section.tips.map((tip, tipIndex) => (
-                          <Typography
-                            key={tipIndex}
-                            variant="body2"
-                            sx={{ mb: tipIndex < section.tips.length - 1 ? 1 : 0 }}
-                          >
-                            💡 {tip}
-                          </Typography>
-                        ))}
-                      </Box>
-                    </Box>
-                  </AccordionDetails>
-                </Accordion>
-              </PermissionWrapper>
-            ))}
+                      {video.title}
+                    </Typography>
+                  </CardContent>
+                </Card>
+              );
+            })}
           </Box>
-        ) : null
-      )}
+        </Box>
 
-      {/* Footer */}
-      <Box
-        sx={{
-          mt: 4,
-          p: 3,
-          bgcolor: "grey.100",
-          borderRadius: 2,
-          textAlign: "center",
-        }}
-      >
-        <Typography variant="h6" sx={{ mb: 1 }}>
-          Need More Help?
-        </Typography>
-        <Typography variant="body2" color="text.secondary">
-          If you need additional assistance, please contact your school administrator
-          or reach out to the Sky Smart Tech support team.
-        </Typography>
+        {helpData.map((category, categoryIndex) =>
+          hasAccessToCategory(category.accessKeys) ? (
+            <Box key={category.category} sx={{ mb: 4 }}>
+              <Box
+                sx={{
+                  display: "flex",
+                  alignItems: "center",
+                  gap: 1.5,
+                  mb: 1.5,
+                  mt: categoryIndex > 0 ? 4 : 0,
+                }}
+              >
+                <Box
+                  sx={{
+                    width: 38,
+                    height: 38,
+                    borderRadius: 2,
+                    bgcolor: "#e9f0f3",
+                    color: "var(--pallet-blue)",
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "center",
+                  }}
+                >
+                  {category.categoryIcon}
+                </Box>
+                <Typography
+                  variant="h5"
+                  sx={{ color: "var(--pallet-blue)", fontSize: "1.25rem", fontWeight: 700 }}
+                >
+                  {category.category}
+                </Typography>
+              </Box>
+
+              {category.sections.map((section, sectionIndex) => (
+                <PermissionWrapper
+                  key={`${category.category}-${section.title}`}
+                  accessKey={section.accessKey}
+                >
+                  <Accordion
+                    expanded={
+                      expanded === `panel-${categoryIndex}-${sectionIndex}`
+                    }
+                    onChange={handleChange(
+                      `panel-${categoryIndex}-${sectionIndex}`
+                    )}
+                    sx={{
+                      mb: 1.25,
+                      "&:before": { display: "none" },
+                      border: "1px solid #dce5e9",
+                      borderRadius: "10px !important",
+                      boxShadow: "0 2px 8px rgba(23, 59, 76, 0.03)",
+                      overflow: "hidden",
+                      "&.Mui-expanded": { my: 0, mb: 1.25 },
+                    }}
+                  >
+                    <AccordionSummary
+                      expandIcon={<ExpandMoreIcon />}
+                      sx={{
+                        minHeight: 58,
+                        px: { xs: 2, sm: 2.5 },
+                        bgcolor:
+                          expanded === `panel-${categoryIndex}-${sectionIndex}`
+                            ? "#f3f7f8"
+                            : "#fff",
+                        "&:hover": { bgcolor: "#f3f7f8" },
+                        "& .MuiAccordionSummary-content": { my: 1.5 },
+                      }}
+                    >
+                      <Box sx={{ display: "flex", alignItems: "center", gap: 1.5 }}>
+                        <Box
+                          sx={{
+                            color: "var(--pallet-blue)",
+                            display: "flex",
+                            alignItems: "center",
+                          }}
+                        >
+                          {section.icon}
+                        </Box>
+                        <Typography sx={{ color: "#263f4c", fontWeight: 600 }}>
+                          {section.title}
+                        </Typography>
+                      </Box>
+                    </AccordionSummary>
+                    <AccordionDetails sx={{ p: { xs: 2, sm: 3 } }}>
+                      <Box sx={{ mb: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            mb: 1,
+                          }}
+                        >
+                          <InfoIcon sx={{ color: "var(--pallet-blue)" }} fontSize="small" />
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                            Overview
+                          </Typography>
+                        </Box>
+                        <Typography
+                          variant="body2"
+                          color="text.secondary"
+                          sx={{ lineHeight: 1.8 }}
+                        >
+                          {section.description}
+                        </Typography>
+                      </Box>
+
+                      <Divider sx={{ my: 2.5 }} />
+
+                      <Box sx={{ mb: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            mb: 1,
+                          }}
+                        >
+                          <CheckCircleIcon
+                            sx={{ color: "#4b806c" }}
+                            fontSize="small"
+                          />
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                            Key features
+                          </Typography>
+                        </Box>
+                        <List dense disablePadding>
+                          {section.features.map((feature, featureIndex) => (
+                            <ListItem key={featureIndex} sx={{ py: 0.35 }}>
+                              <ListItemIcon sx={{ minWidth: 32 }}>
+                                <Chip
+                                  label={featureIndex + 1}
+                                  size="small"
+                                  sx={{
+                                    height: 21,
+                                    bgcolor: "#eef3f5",
+                                    color: "var(--pallet-blue)",
+                                    fontSize: 11,
+                                    fontWeight: 700,
+                                  }}
+                                />
+                              </ListItemIcon>
+                              <ListItemText
+                                primary={feature}
+                                primaryTypographyProps={{
+                                  variant: "body2",
+                                  color: "text.secondary",
+                                }}
+                              />
+                            </ListItem>
+                          ))}
+                        </List>
+                      </Box>
+
+                      <Divider sx={{ my: 2.5 }} />
+
+                      <Box sx={{ mb: 3 }}>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            mb: 1,
+                          }}
+                        >
+                          <TipsAndUpdatesIcon
+                            sx={{ color: "#b16e43" }}
+                            fontSize="small"
+                          />
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                            Helpful tips
+                          </Typography>
+                        </Box>
+                        <Box
+                          sx={{
+                            bgcolor: "#f5f7f5",
+                            border: "1px solid #e3ebe5",
+                            p: 2,
+                            borderRadius: 2,
+                          }}
+                        >
+                          <Stack spacing={1}>
+                            {section.tips.map((tip) => (
+                              <Typography
+                                key={tip}
+                                variant="body2"
+                                color="text.secondary"
+                              >
+                                {tip}
+                              </Typography>
+                            ))}
+                          </Stack>
+                        </Box>
+                      </Box>
+
+                      <Divider sx={{ my: 2.5 }} />
+
+                      <Box>
+                        <Box
+                          sx={{
+                            display: "flex",
+                            alignItems: "center",
+                            gap: 1,
+                            mb: 1.25,
+                          }}
+                        >
+                          <DownloadOutlinedIcon
+                            sx={{ color: "var(--pallet-blue)" }}
+                            fontSize="small"
+                          />
+                          <Typography variant="subtitle1" sx={{ fontWeight: 700 }}>
+                            Downloadable guides
+                          </Typography>
+                        </Box>
+                        {section.manuals?.length ? (
+                          <Stack
+                            direction="row"
+                            spacing={1}
+                            useFlexGap
+                            flexWrap="wrap"
+                          >
+                            {section.manuals.map((manual) => {
+                              const manualUrl = getAssetUrl(
+                                manualFiles,
+                                manual.fileName
+                              );
+
+                              return manualUrl ? (
+                                <Button
+                                  key={manual.fileName}
+                                  component="a"
+                                  href={manualUrl}
+                                  download={manual.fileName}
+                                  variant="outlined"
+                                  size="small"
+                                  startIcon={<DownloadOutlinedIcon />}
+                                  sx={{
+                                    borderColor: "#cbd9df",
+                                    color: "var(--pallet-blue)",
+                                    textTransform: "none",
+                                    "&:hover": {
+                                      borderColor: "var(--pallet-blue)",
+                                      bgcolor: "#f3f7f8",
+                                    },
+                                  }}
+                                >
+                                  {manual.label}
+                                </Button>
+                              ) : (
+                                <Typography
+                                  key={manual.fileName}
+                                  variant="body2"
+                                  color="error"
+                                >
+                                  {manual.label} is currently unavailable.
+                                </Typography>
+                              );
+                            })}
+                          </Stack>
+                        ) : (
+                          <Typography variant="body2" color="text.secondary">
+                            A PDF guide is not available for this topic yet.
+                          </Typography>
+                        )}
+                      </Box>
+                    </AccordionDetails>
+                  </Accordion>
+                </PermissionWrapper>
+              ))}
+            </Box>
+          ) : null
+        )}
+
+        <Card
+          variant="outlined"
+          sx={{
+            mt: 5,
+            borderColor: "#dce5e9",
+            borderRadius: 3,
+            bgcolor: "#fff",
+            textAlign: "center",
+          }}
+        >
+          <CardContent sx={{ p: 3 }}>
+            <Typography variant="h6" sx={{ color: "var(--pallet-blue)", fontWeight: 700, mb: 1 }}>
+              Need more help?
+            </Typography>
+            <Typography variant="body2" color="text.secondary">
+              Contact your school administrator or the Sky Smart Tech support team
+              for additional assistance.
+            </Typography>
+          </CardContent>
+        </Card>
       </Box>
     </Box>
   );

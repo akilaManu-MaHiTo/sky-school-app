@@ -25,3 +25,5 @@ dist-ssr
 .vite
 
 .env
+
+/src/assets/manuals/
