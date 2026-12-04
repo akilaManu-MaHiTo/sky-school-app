@@ -31,6 +31,7 @@ import InfoIcon from "@mui/icons-material/Info";
 import TipsAndUpdatesIcon from "@mui/icons-material/TipsAndUpdates";
 import DownloadOutlinedIcon from "@mui/icons-material/DownloadOutlined";
 import PlayCircleOutlineIcon from "@mui/icons-material/PlayCircleOutline";
+import registrationVideoThumbnail from "../../assets/pic2.jpg";
 import PermissionWrapper from "../../components/PermissionWrapper";
 import { PermissionKeys } from "../Administration/SectionList";
 import useCurrentUser from "../../hooks/useCurrentUser";
@@ -701,7 +702,7 @@ const Help: React.FC = () => {
                       <ReactPlayer
                         url={videoUrl}
                         controls
-                        light
+                        light={registrationVideoThumbnail}
                         width="100%"
                         height="100%"
                         style={{ position: "absolute", inset: 0 }}
