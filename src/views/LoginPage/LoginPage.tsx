@@ -8,6 +8,7 @@ import PageLoader from "../../components/PageLoader";
 import { useNavigate } from "react-router";
 import index1 from "../../assets/pic1.png";
 import index2 from "../../assets/pic2.png";
+import RegistrationGuidanceDialog from "../../components/RegistrationGuidanceDialog";
 
 function LoginPage() {
   const theme = useTheme();
@@ -33,6 +34,7 @@ function LoginPage() {
         overflowY: "hidden ",
       }}
     >
+      <RegistrationGuidanceDialog />
       <Stack
         direction={isMdUp ? "row" : "column"}
         sx={{ width: "100%", overflowY: "auto" }}

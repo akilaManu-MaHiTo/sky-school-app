@@ -26,6 +26,10 @@ import BookmarkAddedIcon from "@mui/icons-material/BookmarkAdded";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import AssessmentOutlinedIcon from "@mui/icons-material/AssessmentOutlined";
 import AddTaskIcon from "@mui/icons-material/AddTask";
+import StoreIcon from "@mui/icons-material/Store";
+import DvrIcon from "@mui/icons-material/Dvr";
+import NotificationImportantIcon from "@mui/icons-material/NotificationImportant";
+import CastForEducationIcon from "@mui/icons-material/CastForEducation";
 import CheckCircleIcon from "@mui/icons-material/CheckCircle";
 import InfoIcon from "@mui/icons-material/Info";
 import TipsAndUpdatesIcon from "@mui/icons-material/TipsAndUpdates";
@@ -56,8 +60,16 @@ const manualFiles = import.meta.glob<string>(
     "../../assets/manuals/6. page Access/Page_Access_Sinhala.pdf",
     "../../assets/manuals/7. class teacher assign/Class_Teacher_Assignment_English.pdf",
     "../../assets/manuals/7. class teacher assign/Class_Teacher_Assignment_Sinhala.pdf",
+    "../../assets/manuals/8. payment category/Payment_Categories_English.pdf",
+    "../../assets/manuals/8. payment category/Payment_Categories_Sinhala.pdf",
+    "../../assets/manuals/9. service charge/Student_Service_Charges_English.pdf",
+    "../../assets/manuals/9. service charge/Student_Service_Charges_Sinhala.pdf",
+    "../../assets/manuals/10. student notification/Student_Notifications_English.pdf",
+    "../../assets/manuals/10. student notification/Student_Notifications_Sinhala.pdf",
     "../../assets/manuals/11. student add teacher record/Student_Teacher_Academic_Record_Input_English (1).pdf",
     "../../assets/manuals/11. student add teacher record/Student_Teacher_Academic_Record_Input_Sinhala.pdf",
+    "../../assets/manuals/12. view teacher record/View Teacher_Work_Records_English.pdf",
+    "../../assets/manuals/12. view teacher record/View Teacher_Work_Records_Sinhala.pdf",
     "../../assets/manuals/13. marks entry/Marks_Entry_English.pdf",
     "../../assets/manuals/13. marks entry/Marks_Entry_Sinhala.pdf",
     "../../assets/manuals/14. admin report/Admin_All_Reports_English.pdf",
@@ -239,6 +251,7 @@ const helpData: HelpCategory[] = [
       PermissionKeys.ADMIN_ACCESS_MNG_VIEW,
       PermissionKeys.SCHOOL_SETTINGS_VIEW,
       PermissionKeys.ADD_CLASS_TEACHER_VIEW,
+      PermissionKeys.TEACHER_WORK_RECORDS_VIEW,
       PermissionKeys.STUDENT_PROMOTION_VIEW,
     ],
     sections: [
@@ -308,6 +321,10 @@ const helpData: HelpCategory[] = [
           "Update the school logo and branding for a professional appearance",
           "Review grading scales with academic coordinators",
         ],
+        manuals: [
+          { label: "Payment categories (English)", fileName: "Payment_Categories_English.pdf" },
+          { label: "Payment categories (Sinhala)", fileName: "Payment_Categories_Sinhala.pdf" },
+        ],
         accessKey: PermissionKeys.SCHOOL_SETTINGS_VIEW,
       },
       {
@@ -335,6 +352,42 @@ const helpData: HelpCategory[] = [
         accessKey: PermissionKeys.ADD_CLASS_TEACHER_VIEW,
       },
       {
+        title: "Staff Management - Teacher Work Records",
+        icon: <DvrIcon fontSize="small" />,
+        description:
+          "Teacher Work Records lets staff review teachers' assigned academic work and workload details.",
+        features: [
+          "View teacher work record details",
+          "Filter records to find relevant assignments",
+        ],
+        tips: [
+          "Review teacher records when confirming academic assignments",
+        ],
+        manuals: [
+          { label: "Teacher work records (English)", fileName: "View Teacher_Work_Records_English.pdf" },
+          { label: "Teacher work records (Sinhala)", fileName: "View Teacher_Work_Records_Sinhala.pdf" },
+        ],
+        accessKey: PermissionKeys.TEACHER_WORK_RECORDS_VIEW,
+      },
+      {
+        title: "Student Management - Student Service Charges",
+        icon: <StoreIcon fontSize="small" />,
+        description:
+          "Student Service Charges is used to manage and review service charges assigned to students.",
+        features: [
+          "View student service charge records",
+          "Check charges assigned to students",
+        ],
+        tips: [
+          "Confirm the relevant student and payment category when reviewing a charge",
+        ],
+        manuals: [
+          { label: "Student service charges (English)", fileName: "Student_Service_Charges_English.pdf" },
+          { label: "Student service charges (Sinhala)", fileName: "Student_Service_Charges_Sinhala.pdf" },
+        ],
+        accessKey: PermissionKeys.STUDENT_PROMOTION_VIEW,
+      },
+      {
         title: "Student Management - Student Promotion",
         icon: <FileUploadIcon fontSize="small" />,
         description:
@@ -351,10 +404,6 @@ const helpData: HelpCategory[] = [
           "Review student performance before bulk promotions",
           "Coordinate with teachers for retention decisions",
           "Complete promotions before the new academic year begins",
-        ],
-        manuals: [
-          { label: "Student academic records (English)", fileName: "Student_Teacher_Academic_Record_Input_English (1).pdf" },
-          { label: "Student academic records (Sinhala)", fileName: "Student_Teacher_Academic_Record_Input_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.STUDENT_PROMOTION_VIEW,
       },
@@ -520,7 +569,11 @@ const helpData: HelpCategory[] = [
   {
     category: "Academics",
     categoryIcon: <AddTaskIcon />,
-    accessKeys: [PermissionKeys.ADD_MARKS_VIEW],
+    accessKeys: [
+      PermissionKeys.ADD_MARKS_VIEW,
+      PermissionKeys.ADD_STUDENT_NOTIFICATIONS_VIEW,
+      PermissionKeys.TEACHER_ACADEMIC_RECORDS_VIEW,
+    ],
     sections: [
       {
         title: "Student Marks",
@@ -547,6 +600,42 @@ const helpData: HelpCategory[] = [
           { label: "Marks entry guide (Sinhala)", fileName: "Marks_Entry_Sinhala.pdf" },
         ],
         accessKey: PermissionKeys.ADD_MARKS_VIEW,
+      },
+      {
+        title: "Student Notifications",
+        icon: <NotificationImportantIcon fontSize="small" />,
+        description:
+          "Student Notifications allows staff to create and manage announcements for students.",
+        features: [
+          "Create notifications for students",
+          "Review and update existing notifications",
+        ],
+        tips: [
+          "Keep notification details clear and relevant to the intended students",
+        ],
+        manuals: [
+          { label: "Student notifications (English)", fileName: "Student_Notifications_English.pdf" },
+          { label: "Student notifications (Sinhala)", fileName: "Student_Notifications_Sinhala.pdf" },
+        ],
+        accessKey: PermissionKeys.ADD_STUDENT_NOTIFICATIONS_VIEW,
+      },
+      {
+        title: "Teacher Academic Records",
+        icon: <CastForEducationIcon fontSize="small" />,
+        description:
+          "Teacher Academic Records lets staff enter and manage teacher academic records for students.",
+        features: [
+          "Add teacher academic records",
+          "Review and update existing academic records",
+        ],
+        tips: [
+          "Check the student and academic details before saving a record",
+        ],
+        manuals: [
+          { label: "Teacher academic records (English)", fileName: "Student_Teacher_Academic_Record_Input_English (1).pdf" },
+          { label: "Teacher academic records (Sinhala)", fileName: "Student_Teacher_Academic_Record_Input_Sinhala.pdf" },
+        ],
+        accessKey: PermissionKeys.TEACHER_ACADEMIC_RECORDS_VIEW,
       },
     ],
   },
